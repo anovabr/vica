@@ -309,6 +309,60 @@ a{color:inherit}
 
 .grid-3{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr));gap:1.15rem}
 
+/* ---------- labrador que atravessa os três cards ---------- */
+.cards-wrap{position:relative}
+.cards-wrap .grid-3{position:relative;z-index:1}   /* cards por cima do cão */
+/* faixa própria para o cão andar, para ele não encostar no parágrafo acima */
+@media (min-width:901px){ .cards-wrap{padding-top:58px} }
+.walk{
+  position:absolute;left:0;right:0;top:4px;height:50px;
+  z-index:0;pointer-events:none;
+}
+/* A pista tem a largura do bloco de cards, então translateX em % anda em
+   fração da linha inteira — 0% é a esquerda do card 1, 100% a direita do 3. */
+.walk__track{position:absolute;inset:0;animation:trote 24s linear infinite}
+.walk__hop{position:absolute;left:0;bottom:0;animation:pulo 24s linear infinite}
+.walk__bob{animation:gingado .46s ease-in-out infinite}
+.walk__dog{width:74px;height:auto;display:block;color:var(--ink);opacity:.9}
+
+.leg{transform-box:fill-box;transform-origin:50% 8%;animation:passo .46s linear infinite}
+.leg--b{animation-delay:-.23s}
+.tail{transform-box:fill-box;transform-origin:88% 78%;animation:rabo .58s ease-in-out infinite}
+.ear{transform-box:fill-box;transform-origin:50% 6%;animation:orelha .46s ease-in-out infinite}
+
+@keyframes passo{0%{transform:rotate(21deg)}50%{transform:rotate(-21deg)}100%{transform:rotate(21deg)}}
+@keyframes gingado{0%,100%{transform:translateY(0)}50%{transform:translateY(-2px)}}
+@keyframes rabo{0%,100%{transform:rotate(-13deg)}50%{transform:rotate(13deg)}}
+@keyframes orelha{0%,100%{transform:rotate(-7deg)}50%{transform:rotate(7deg)}}
+
+/* Ida: anda o card, dá um pulo na fresta, anda o próximo. Volta trotando. */
+@keyframes trote{
+  0%    {transform:translateX(1%)}
+  24%   {transform:translateX(22%)}   /* atravessa o card 1 */
+  28%   {transform:translateX(36%)}   /* pula a 1ª fresta    */
+  52%   {transform:translateX(56%)}   /* atravessa o card 2  */
+  56%   {transform:translateX(70%)}   /* pula a 2ª fresta    */
+  78%   {transform:translateX(88%)}   /* atravessa o card 3  */
+  82%   {transform:translateX(88%)}   /* para e se vira      */
+  96%   {transform:translateX(1%)}    /* volta trotando      */
+  100%  {transform:translateX(1%)}
+}
+@keyframes pulo{
+  0%,24%   {transform:translateY(0) scaleX(1)}
+  26%      {transform:translateY(-30px) scaleX(1)}
+  28%,52%  {transform:translateY(0) scaleX(1)}
+  54%      {transform:translateY(-30px) scaleX(1)}
+  56%,80%  {transform:translateY(0) scaleX(1)}
+  82%,96%  {transform:translateY(0) scaleX(-1)}   /* de costas, voltando */
+  98%,100% {transform:translateY(0) scaleX(1)}
+}
+
+/* Empilhados, andar na horizontal não quer dizer nada. */
+@media (max-width:900px){ .walk{display:none} }
+@media (prefers-reduced-motion:reduce){
+  .walk__track,.walk__hop,.walk__bob,.leg,.tail,.ear{animation:none}
+}
+
 .card{
   background:var(--cream);border:1.5px solid var(--line);border-radius:var(--r-xl);
   padding:1.7rem;display:flex;flex-direction:column;
@@ -747,6 +801,33 @@ body[data-modal="true"] .fabs{opacity:0;visibility:hidden;pointer-events:none}
         <p>Cada atendimento é pensado para proporcionar bem‑estar — nada de pressa, nada de punição. O combinado é sempre feito com você antes do primeiro dia.</p>
       </div>
 
+      <div class="cards-wrap">
+      <!-- Labrador atravessa os três cards: anda um, pula a fresta, anda o
+           seguinte, e volta trotando. Decorativo — invisível para leitores de
+           tela, parado quando o sistema pede menos movimento, e escondido
+           quando os cards deixam de ficar lado a lado. -->
+      <div class="walk" aria-hidden="true">
+        <div class="walk__track"><div class="walk__hop"><div class="walk__bob">
+          <svg class="walk__dog" viewBox="0 0 155 95" fill="currentColor">
+            <path class="tail" d="M38 42 C28 39 21 30 22 21 C23 16 28 16 29 21 C30 29 35 35 42 38 Z"/>
+            <g opacity=".45">
+              <rect class="leg leg--b" x="52" y="54" width="9" height="32" rx="4.5"/>
+              <rect class="leg" x="94" y="54" width="9" height="32" rx="4.5"/>
+            </g>
+            <rect class="leg" x="41" y="54" width="9.5" height="33" rx="4.75"/>
+            <rect class="leg leg--b" x="83" y="54" width="9.5" height="33" rx="4.75"/>
+            <path d="M34 47 C34 36 43 31 56 31 L86 31 C98 31 104 37 105 46
+                     C105 56 97 62 86 62 L52 62 C40 62 34 57 34 47 Z"/>
+            <path d="M93 36 C96 30 101 27 107 28 L112 44 L97 48 Z"/>
+            <path d="M108 22 C108 12 116 6 126 6 C136 6 143 13 143 22
+                     C143 31 136 37 126 37 C116 37 108 31 108 22 Z"/>
+            <path d="M139 15 L149 16.5 C152.5 17 153.5 19.5 153.5 22.5 C153.5 25.5 152.5 28 149 28.5 L139 30 Z"/>
+            <path class="ear" d="M115 11 C109 16 108 30 112 42 C114 48 122 48 122 40 C122 28 118 15 117 11 Z"/>
+            <circle cx="134" cy="19" r="2.2" fill="var(--cream)"/>
+          </svg>
+        </div></div></div>
+      </div>
+
       <div class="grid-3">
         <article class="card" data-reveal>
           <span class="card__ico" aria-hidden="true">
@@ -811,6 +892,7 @@ body[data-modal="true"] .fabs{opacity:0;visibility:hidden;pointer-events:none}
             <button class="btn btn--pink" data-open-booking="adestramento">Ver agenda</button>
           </div>
         </article>
+      </div>
       </div>
     </div>
   </section>
